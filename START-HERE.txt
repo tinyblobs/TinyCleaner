@@ -1,0 +1,77 @@
+TinyCleaner
+-----------
+
+hola. blue bin blob eats all the junk on your PC.
+
+
+!!! FIRST, THE ONE SERIOUS PART. PLEASE READ THIS !!!
+
+Whatever he eats is GONE FOR GOOD. You can't get it back.
+
+  - He empties your whole DOWNLOADS folder. Everything in it.
+    Want to keep something? Move it out BEFORE you click Clean.
+  - He empties the Recycle Bin too.
+  - Did your PC just get a new Windows version? After cleaning, you
+    can't go back to the old one.
+  - He also eats some files that Windows may want for "Reset this PC".
+
+Okay, serious part over :)
+
+
+HOW IT WORKS
+
+  1. Right-click the zip file and pick "Extract All".
+  2. Put the folder somewhere like Documents. NOT in Downloads.
+     He empties that, so he'd throw himself out.
+  3. Close your browser.
+  4. Open TinyCleaner.exe and click Clean.
+  5. Go get a snack. He says "All clean!" when he's done.
+
+That's the whole manual ;-;
+
+
+WHAT ELSE IS ON THE MENU
+
+Leftovers from old programs, junk files, empty folders, old Windows
+updates, and the pile of stuff your browser saves (Chrome, Edge, Brave,
+Firefox, Opera and more). Your logins, history and bookmarks stay.
+He's hungry, not evil :P
+
+
+HE HAS A HELPER
+
+It's called HiBit. The file HiBitUninstaller-Portable.exe has to be in the
+same folder as him. Not there? Get the portable one from hibitsoft.ir
+Without his helper he only does part of the job :(
+
+
+QUESTIONS YOU'LL PROBABLY ASK ME ANYWAY
+
+"Windows asks if I want to allow this!"
+  Yep, every time. He cleans inside Windows itself, so he has to ask.
+  Click Yes.
+
+"Windows says it doesn't know this app!"
+  True, I'm not a big company :P If I sent him to you, click "More info"
+  and then "Run anyway". If you found him on some random site, don't.
+
+"My browser stuff is still there!"
+  The browser was probably still open. Chrome likes to hide after you close
+  it. If you still see its icon near the clock, right-click it and hit
+  Exit. Sneaky, I know xD
+
+"This is taking forever!"
+  The first time can be slow if there are lots of old Windows updates.
+  Let him cook :>
+
+"What did he actually do?"
+  It's all in the file TinyCleaner.log. Super boring. Enjoy :P
+
+"How do I get rid of him?"
+  Delete the folder. That's it. You monster ;(
+
+
+Made for Windows 10 and 11. I only tried 11, so if you're on 10...
+good luck :V
+
+-dani
