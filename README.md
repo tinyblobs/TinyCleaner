@@ -12,11 +12,11 @@ hola. blue bin blob eats all the junk on your pc.
 > * did your pc just get a new windows version? after cleaning, you can't go back to the old one.
 > * he also eats some files that windows may want for "reset this pc".
 
-**[download TinyCleaner](https://github.com/tinyblobs/TinyCleaner/releases/latest/download/TinyCleaner.zip)** for windows 10 and 11. (i only tried 11.)
+**[download TinyCleaner](https://github.com/tinyblobs/TinyCleaner/releases/latest)** for windows 10 and 11. (i only tried 11.)
 
 ### how it works
 
-1. right-click the zip and pick "extract all". put the folder somewhere like documents. not in downloads. he empties that, so he'd throw himself out.
+1. get TinyCleaner.zip from there, right-click it and pick "extract all". put the folder somewhere like documents. not in downloads. he empties that, so he'd throw himself out.
 2. he has a helper called HiBit. get the portable one from [hibitsoft.ir](https://www.hibitsoft.ir/Uninstaller.html), extract that too, and put HiBitUninstaller-Portable.exe in the same folder as him. without it he only does part of the job :&NoBreak;(
 3. close your browser.
 4. open TinyCleaner.exe. windows asks if you want to allow it. click yes.
