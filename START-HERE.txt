@@ -40,8 +40,10 @@ He's hungry, not evil :P
 
 HE HAS A HELPER
 
-It's called HiBit. The file HiBitUninstaller-Portable.exe has to be in the
-same folder as him. Not there? Get the portable one from hibitsoft.ir
+It's called HiBit. The first time, the button says "Get HiBit". Click it
+and he gets it from hibitsoft.ir all by himself. Then it says Clean.
+Didn't work? Get the portable one from there yourself and put
+HiBitUninstaller-Portable.exe in the same folder as him.
 Without his helper he only does part of the job :(
 
 

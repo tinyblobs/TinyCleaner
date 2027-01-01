@@ -8,7 +8,7 @@ set "out=%~f1"
 if "%~1"=="" set "out=%~dp0..\%app%.exe"
 cd /d "%~dp0"
 
-"%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /win32icon:%app%.ico /win32manifest:%app%.manifest "/out:%out%" %app%.cs %2
+"%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /platform:x64 /r:System.IO.Compression.dll /win32icon:%app%.ico /win32manifest:%app%.manifest "/out:%out%" %app%.cs %2
 if errorlevel 1 goto failed
 echo Done: %out%
 if "%~1"=="" pause

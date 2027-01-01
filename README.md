@@ -17,9 +17,9 @@ hola. blue bin blob eats all the junk on your pc.
 ### how it works
 
 1. get TinyCleaner.zip from there, right-click it and pick "extract all". put the folder somewhere like documents. not in downloads. he empties that, so he'd throw himself out.
-2. he has a helper called HiBit. get the portable one from [hibitsoft.ir](https://www.hibitsoft.ir/Uninstaller.html), extract that too, and put HiBitUninstaller-Portable.exe in the same folder as him. without it he only does part of the job :&NoBreak;(
-3. close your browser.
-4. open TinyCleaner.exe. windows asks if you want to allow it. click yes.
+2. close your browser.
+3. open TinyCleaner.exe. windows asks if you want to allow it. click yes.
+4. he has a helper called HiBit. the first time, click "get HiBit" and he gets it from [hibitsoft.ir](https://www.hibitsoft.ir/Uninstaller.html) all by himself. without it he only does part of the job :&NoBreak;(
 5. click clean and go get a snack. he says "all clean!" when he's done.
 
 that's the whole manual ;-;
@@ -32,8 +32,8 @@ the rest is in [START-HERE.txt](START-HERE.txt), even how to get rid of him. you
 
 ### for nerds
 
-* 63.5 kb. c#, with the .net that comes with windows. nothing to install.
-* he only runs while his window is open. TinyCleaner.log says what he did.
+* 47.5 kb. c#, with the .net that comes with windows. nothing to install.
+* he only runs while his window is open, and only goes online when you click "get HiBit". TinyCleaner.log says what he did.
 * [source/build.cmd](source/build.cmd) builds him with the compiler that's already on your pc.
 
 mit license. use it, change it, share it. just keep my name on it.
