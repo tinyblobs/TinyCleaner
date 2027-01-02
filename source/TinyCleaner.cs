@@ -33,7 +33,7 @@ using Microsoft.Win32;
 
 [assembly: System.Reflection.AssemblyTitle("TinyCleaner")]
 [assembly: System.Reflection.AssemblyProduct("TinyCleaner")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.2.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]  // allows very long paths
 
 // The mascot: the body and jelly springs of the other Tiny apps, as a recycle bin.
@@ -399,6 +399,8 @@ static class Helper
     static extern bool PeekMessage(byte[] message, IntPtr window, uint from, uint to, uint remove);
     [DllImport("user32.dll")]
     static extern IntPtr GetAncestor(IntPtr window, uint which);
+    [DllImport("user32.dll")]
+    static extern void keybd_event(byte x, byte y, uint how, uint data);
     [DllImport("kernel32.dll")]
     static extern IntPtr CreateJobObject(IntPtr security, IntPtr name);
     [DllImport("kernel32.dll")]
@@ -450,8 +452,9 @@ static class Helper
         return open == (IntPtr)1;
     }
     public static void Post(IntPtr window, uint message) { PostMessage(window, message, IntPtr.Zero, IntPtr.Zero); }
-    // Moves it off screen, without asking the window first: a busy one would only answer after it has shown up.
-    public static void Park(IntPtr window) { if (Left(window) > -4000) SetWindowPos(window, IntPtr.Zero, -5000, -5000, 0, 0, 0x415); }
+    // Moves it off screen and behind all others, or it would be next in line for the keyboard when he is minimized.
+    // Doesn't ask the window first: a busy one would only answer after it has shown up.
+    public static void Park(IntPtr window) { if (Left(window) > -29000) SetWindowPos(window, (IntPtr)1, -30000, -30000, 0, 0, 0x411); }
 
     // Waits until the program is done. look gets each of its windows over and over and
     // returns null, or what went wrong, which stops the program.
@@ -463,10 +466,19 @@ static class Helper
         using (var p = Process.Start(start))
         {
             IntPtr handle = p.Handle, hook = IntPtr.Zero;
+            bool pressed = false;
             AssignProcessToJobObject(Group, handle);
             // Windows reports each new window and progress bar, soon enough to move it before it can be seen.
             Procedure news = (a, b, w, part) =>
             {
+                // A program that just started may take the keyboard from others, but not once a key has been pressed.
+                // So this presses one that no keyboard has.
+                if (!pressed)
+                {
+                    pressed = true;
+                    keybd_event(0xE8, 0, 0, 0);
+                    keybd_event(0xE8, 0, 2, 0);
+                }
                 IntPtr top = GetAncestor(w, 2);
                 if ((int)(long)part == 0 && trouble == null && (w == top || Kind(w) == "msctls_progress32")) trouble = look(top, Kind(top));
                 return top;  // nobody asks
@@ -494,7 +506,7 @@ static class Helper
                     }
                     else if (trouble == null && idle > 0 && Environment.TickCount - active > idle * 1000)
                     {
-                        Log.Write(Path.GetFileName(start.FileName) + " " + start.Arguments + " did nothing for " + idle + " s");
+                        Log.Write(Path.GetFileName(start.FileName) + " " + start.Arguments + " did nothing");
                         trouble = HiBit.Error;
                     }
                     if (trouble == null)
@@ -783,7 +795,7 @@ static class DiskCleanup
                         else k.SetValue(flag, 2);
 #endif
                 }
-                catch (Exception) { Log.Write("no access to the Disk Cleanup box " + name); }
+                catch (Exception) { Log.Write("no access to box " + name); }
     }
 }
 
@@ -825,7 +837,7 @@ static class Folders
     {
         int kept = 0;
         foreach (var folder in ToEmpty()) Empty(new DirectoryInfo(@"\\?\" + folder), ref kept, "desktop.ini");  // that gives Downloads its name and icon
-        if (kept > 0) Log.Write("temp folders and Downloads: " + kept + " in use, kept");
+        if (kept > 0) Log.Write(kept + " in use, kept");
         return null;
     }
 
@@ -1074,8 +1086,6 @@ class Window
     [DllImport("user32.dll")]
     static extern bool SetForegroundWindow(IntPtr window);
     [DllImport("user32.dll")]
-    static extern bool LockSetForegroundWindow(uint how);
-    [DllImport("user32.dll")]
     static extern IntPtr SetTimer(IntPtr window, IntPtr id, uint wait, IntPtr procedure);
     [DllImport("user32.dll")]
     static extern bool InvalidateRect(IntPtr window, int[] box, bool erase);
@@ -1196,6 +1206,7 @@ class Window
             case 0x0F: Show(); return IntPtr.Zero;                               // WM_PAINT
             case 0x14: return (IntPtr)1;                                         // WM_ERASEBKGND
             case 0x113: Frame(Environment.TickCount); return IntPtr.Zero;        // WM_TIMER
+            case 0x05: if (wait > 0) Every((int)wp == 1 ? 500u : 15); break;     // WM_SIZE: minimized, or back again
             case 0x06: if (((long)wp & 0xFFFF) != 0 && cleaner == null) Look(); break;  // WM_ACTIVATE
             case 0x84: return (IntPtr)(Hit(Mouse()).IsEmpty ? 2 : 1);            // WM_NCHITTEST: drag the window by anything that isn't clickable
             case 0x20: SetCursor(hover.IsEmpty ? arrow : hand); return (IntPtr)1;  // WM_SETCURSOR
@@ -1243,10 +1254,11 @@ class Window
         }) { IsBackground = true }.Start();
     }
 
-    void OnTop(bool on) { Helper.SetWindowPos(window, (IntPtr)(on ? -1 : -2), 0, 0, 0, 0, 0x13); }
+    // Whether he cleans or gets HiBit.
+    bool Busy() { return cleaner != null && !finished; }
 
-    // Whether he can be closed. In the middle of a clean he has to finish first.
-    bool Idle() { return cleaner == null || finished || getting; }
+    // Whether he can be closed. In the middle of a clean he has to finish first, so he can only be minimized.
+    bool Idle() { return !Busy() || getting; }
 
     // Cleans, or gets HiBit.
     void Work(bool get)
@@ -1254,11 +1266,7 @@ class Window
         getting = get;
         cleaner = new Cleaner();
         cleaner.Start(get);
-        if (!get)
-        {
-            OnTop(true);  // HiBit's windows come and go meanwhile
-            LockSetForegroundWindow(1);  // and may not take the keyboard. Clicking another window ends this.
-        }
+        if (!get) Helper.SetWindowPos(window, (IntPtr)(-1), 0, 0, 0, 0, 0x13);  // on top, since HiBit's windows come and go meanwhile
         blob.Busy = true;
         blob.Happy = false;
         blob.Lid(1.75f);
@@ -1278,13 +1286,18 @@ class Window
             cleaner = null;
             bar = 0;
         }
-        OnTop(false);
-        LockSetForegroundWindow(2);
+        if (wait > 40)  // minimized, so he comes back, but without taking the keyboard
+        {
+            Helper.ShowWindow(window, 0);  // or he would take it if he was minimized from the taskbar
+            Helper.ShowWindow(window, 4);
+        }
+        Helper.SetWindowPos(window, (IntPtr)(-2), 0, 0, 0, 0, 0x13);  // no longer on top
         blob.Busy = false;
         blob.Happy = !failed;
         blob.Lid(0);
         blob.Kick(3.2f, Side(2.2f));
         happyUntil = now + 4000;
+        opened = now;  // a click that was on its way would close him unseen
         if (!failed) blob.Sparkle(Dice, 6);
         Redraw(whole);
     }
@@ -1292,13 +1305,14 @@ class Window
     void Frame(int now)
     {
         bool redraw = blob.Moving;
+        if (Busy() && cleaner.Over) { Finish(now); return; }
+        if (wait > 40) return;  // minimized, so nobody would see the rest
         if (blob.Moving) blob.Step(Math.Min(now - last, 50) / 1000f);
         last = now;
         if (news) { news = false; Redraw(whole); }
 
-        if (cleaner != null && !finished)
+        if (Busy())
         {
-            if (cleaner.Over) { Finish(now); return; }
             if (now - feedAt >= 0) { blob.Feed(Dice); feedAt = now + Dice.Next(330, 560); }
             bar += (cleaner.Progress() - bar) * 0.06f;
             Redraw(barArea);
@@ -1330,9 +1344,8 @@ class Window
 
     RectangleF Hit(Point p)
     {
-        bool cleaning = cleaner != null && !finished;
         foreach (var r in new[] { CrossAt, ButtonAt, BlobAt })
-            if (Scaled(r).Contains(p) && (!cleaning || r == BlobAt || (getting && r == CrossAt))) return r;
+            if (Scaled(r).Contains(p) && !(Busy() && r == ButtonAt)) return r;
         return RectangleF.Empty;
     }
 
@@ -1348,14 +1361,12 @@ class Window
     void Press(RectangleF at)
     {
         if (at.IsEmpty || Environment.TickCount - opened < 400) return;  // that soon, the click was still for opening him
-        if (cleaner != null && !finished)  // busy: he only wiggles
+        if (at == CrossAt || (at == ButtonAt && (finished || inTheWay)))
         {
-            if (at == BlobAt) blob.Kick(3.2f, Side(2.2f));
-            else if (getting && at == CrossAt) DestroyWindow(window);
+            if (Idle()) DestroyWindow(window); else Helper.ShowWindow(window, 6);  // minimizes him
             return;
         }
-        if (at == CrossAt || (at == ButtonAt && (finished || inTheWay))) { DestroyWindow(window); return; }
-        if (finished || inTheWay)
+        if (cleaner != null || inTheWay)  // he only wiggles
         {
             blob.Happy = finished;
             if (finished) blob.Sparkle(Dice, 4);
@@ -1398,14 +1409,13 @@ class Window
             g.IntersectClip(blobArea);  // a star outside of it would not be wiped away again
             blob.Draw(g, 62 * s, 30 * s, 156 * s, false);
             g.Restore(all);
-            if (Idle())
-                using (var pen = new Pen(hover == CrossAt ? Color.White : Blob.Hex(0xFF7D7D7D), 1.4f * s))
-                {
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    float x = (CrossAt.X + 15) * s, y = (CrossAt.Y + 15) * s, d = 5 * s;
-                    g.DrawLine(pen, x - d, y - d, x + d, y + d);
-                    g.DrawLine(pen, x + d, y - d, x - d, y + d);
-                }
+            using (var pen = new Pen(hover == CrossAt ? Color.White : Blob.Hex(0xFF7D7D7D), 1.4f * s))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                float x = (CrossAt.X + 15) * s, y = (CrossAt.Y + 15) * s, d = 5 * s, up = Idle() ? d : 0;  // a flat cross is the sign for minimizing
+                g.DrawLine(pen, x - d, y - up, x + d, y + up);
+                g.DrawLine(pen, x + d, y - up, x - d, y + up);
+            }
         }
         if (blobArea.Contains(clip)) return;  // just an animation frame
 
@@ -1444,7 +1454,7 @@ class Window
 
         // The text goes halfway between his feet and what is below it, going by the letters
         // themselves: a line has some empty space above its capitals and below its baseline.
-        bool cleaning = cleaner != null && !finished;
+        bool cleaning = Busy();
         var text = new[] { title, warn, say };
         var color = new[] { Color.White, Orange, Grey };
         if (finished)  // then what went wrong comes last
