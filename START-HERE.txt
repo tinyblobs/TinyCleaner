@@ -9,7 +9,8 @@ hola. blue bin blob eats all the junk on your PC.
 Whatever he eats is GONE FOR GOOD. You can't get it back.
 
   - He empties your whole DOWNLOADS folder. Everything in it.
-    Want to keep something? Move it out BEFORE you click Clean.
+    Want to keep it? Click the little folder in his mouth BEFORE
+    you click Clean. He spits it out and leaves Downloads alone.
   - He empties the Recycle Bin too.
   - Did your PC just get a new Windows version? After cleaning, you
     can't go back to the old one.
@@ -65,6 +66,7 @@ QUESTIONS YOU'LL PROBABLY ASK ME ANYWAY
 "This is taking forever!"
   The first time can be slow if there are lots of old Windows updates.
   Let him cook :>
+  Is he in your way? Click the little "-" and he cooks in the background.
 
 "What did he actually do?"
   It's all in the file TinyCleaner.log. Super boring. Enjoy :P

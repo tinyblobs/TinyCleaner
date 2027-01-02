@@ -2,12 +2,12 @@
 
 hola. blue bin blob eats all the junk on your pc.
 
-<img src=".github/screens.webp" width="720" alt="TinyCleaner three times: waiting for a click, then with his lid open while junk falls in, then done, with little stars around him">
+<img src=".github/screens.webp" width="720" alt="TinyCleaner three times: waiting for a click with a little yellow folder in his mouth, then with his lid open while junk falls in, then done, with little stars around him">
 
 > [!CAUTION]
 > the one serious part, please read this. whatever he eats is gone for good. you can't get it back.
 >
-> * he empties your whole **downloads** folder. everything in it. want to keep something? move it out before you click clean.
+> * he empties your whole **downloads** folder. everything in it. want to keep it? click the little folder in his mouth **before** you click clean. he spits it out and leaves downloads alone.
 > * he empties the recycle bin too.
 > * did your pc just get a new windows version? after cleaning, you can't go back to the old one.
 > * he also eats some files that windows may want for "reset this pc".
@@ -33,7 +33,7 @@ the rest is in [START-HERE.txt](START-HERE.txt), even how to get rid of him. you
 
 ### for nerds
 
-* 47.5 kb. c#, with the .net that comes with windows. nothing to install.
+* 45 kb. c#, with the .net that comes with windows. nothing to install.
 * he only runs while his window is open, and only goes online when you click "get HiBit". TinyCleaner.log says what he did.
 * [source/build.cmd](source/build.cmd) builds him with the compiler that's already on your pc.
 
