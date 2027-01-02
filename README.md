@@ -20,7 +20,8 @@ hola. blue bin blob eats all the junk on your pc.
 2. close your browser.
 3. open TinyCleaner.exe. windows asks if you want to allow it. click yes.
 4. he has a helper called HiBit. the first time, click "get HiBit" and he gets it from [hibitsoft.ir](https://www.hibitsoft.ir/Uninstaller.html) all by himself. without it he only does part of the job :&NoBreak;(
-5. click clean and go get a snack. he says "all clean!" when he's done.
+5. click clean and go get a snack. he says "all clean!" when he's done.<br>
+   taking forever? click the – and he keeps eating down in the taskbar.
 
 that's the whole manual ;-;
 
